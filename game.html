@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cursed Dungeon</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #25204b, #090914 70%);
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 600px;
+    background: #151526;
+    border: 1px solid #51447c;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 0 40px #0009;
+}
+
+h1 {
+    text-align: center;
+    color: #c4a5ff;
+    font-size: 32px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.stat {
+    background: #24243c;
+    padding: 12px;
+    border-radius: 10px;
+    flex: 1;
+    text-align: center;
+}
+
+.health-bg {
+    background: #383044;
+    height: 14px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.health-bar {
+    background: #48df88;
+    width: 100%;
+    height: 100%;
+    transition: width 0.3s;
+}
+
+.room {
+    background: #202037;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    min-height: 190px;
+}
+
+.room-icon {
+    font-size: 65px;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #d5c5ff;
+}
+
+.description {
+    color: #c2c2d2;
+    line-height: 1.6;
+}
+
+.message {
+    text-align: center;
+    min-height: 45px;
+    margin: 20px 0;
+    color: #ffd477;
+    font-weight: bold;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #7955d9;
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #a17aff;
+    transform: translateY(-2px);
+}
+
+.restart {
+    width: 100%;
+    margin-top: 15px;
+    background: #30304b;
+}
+
+.footer {
+    text-align: center;
+    color: #777;
+    margin-top: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 450px) {
+    .buttons {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>⚔️ THE CURSED DUNGEON</h1>
+    <p class="subtitle">Escape the dungeon. Collect treasure. Survive.</p>
+
+    <div class="stats">
+        <div class="stat">❤️ Health: <span id="health">100</span></div>
+        <div class="stat">💰 Coins: <span id="coins">0</span></div>
+        <div class="stat">🏰 Room: <span id="roomNumber">1</span>/5</div>
+    </div>
+
+    <div class="health-bg">
+        <div class="health-bar" id="healthBar"></div>
+    </div>
+
+    <div class="room">
+        <div class="room-icon" id="icon">🚪</div>
+        <h2 id="roomTitle">The Dark Entrance</h2>
+        <p class="description" id="description">
+            You wake up inside a mysterious dungeon.
+            There are strange noises coming from ahead.
+        </p>
+    </div>
+
+    <div class="message" id="message">
+        Choose your next move...
+    </div>
+
+    <div class="buttons" id="buttons">
+        <button onclick="choose(0)">Explore</button>
+        <button onclick="choose(1)">Look around</button>
+    </div>
+
+    <button class="restart" onclick="restart()">🔄 Restart Game</button>
+
+    <div class="footer">
+        MADE WITH HTML, CSS & JAVASCRIPT
+    </div>
+
+</div>
+
+<script>
+
+let health = 100;
+let coins = 0;
+let room = 0;
+let gameOver = false;
+
+const rooms = [
+    {
+        icon: "🚪",
+        title: "The Dark Entrance",
+        description: "You wake up inside a mysterious dungeon. Two paths lie ahead.",
+        choices: ["Explore the left path", "Explore the right path"]
+    },
+    {
+        icon: "👺",
+        title: "Goblin Kitchen",
+        description: "A goblin is guarding a pile of shiny coins.",
+        choices: ["Fight the goblin", "Sneak past"]
+    },
+    {
+        icon: "💎",
+        title: "Treasure Room",
+        description: "You discover a mysterious golden treasure chest.",
+        choices: ["Open the chest", "Ignore the chest"]
+    },
+    {
+        icon: "🐉",
+        title: "Dragon's Cave",
+        description: "A giant dragon blocks your way. What will you do?",
+        choices: ["Challenge the dragon", "Try to escape"]
+    },
+    {
+        icon: "🏆",
+        title: "The Exit",
+        description: "You finally see sunlight. Your adventure is almost over!",
+        choices: ["Collect the final treasure", "Escape the dungeon"]
+    }
+];
+
+function updateStats() {
+    document.getElementById("health").textContent = health;
+    document.getElementById("coins").textContent = coins;
+    document.getElementById("roomNumber").textContent = room + 1;
+
+    document.getElementById("healthBar").style.width =
+        health + "%";
+
+    document.getElementById("healthBar").style.background =
+        health > 30 ? "#48df88" : "#ff5252";
+}
+
+function loadRoom() {
+    const current = rooms[room];
+
+    document.getElementById("icon").textContent = current.icon;
+    document.getElementById("roomTitle").textContent = current.title;
+    document.getElementById("description").textContent = current.description;
+
+    const buttons = document.getElementById("buttons");
+    buttons.innerHTML = "";
+
+    current.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.textContent = choice;
+        button.onclick = () => choose(index);
+        buttons.appendChild(button);
+    });
+
+    updateStats();
+}
+
+function choose(option) {
+    if (gameOver) return;
+
+    let message = "";
+
+    if (room === 0) {
+        if (option === 0) {
+            coins += 10;
+            message = "You found 10 coins!";
+        } else {
+            health -= 10;
+            message = "You fell into a trap! -10 health.";
+        }
+    }
+
+    else if (room === 1) {
+        if (option === 0) {
+            if (Math.random() > 0.4) {
+                coins += 30;
+                message = "You defeated the goblin! +30 coins.";
+            } else {
+                health -= 25;
+                message = "The goblin escaped and surprised you! -25 health.";
+            }
+        } else {
+            coins += 10;
+            message = "You sneaked past and found 10 coins!";
+        }
+    }
+
+    else if (room === 2) {
+        if (option === 0) {
+            if (Math.random() > 0.3) {
+                coins += 50;
+                message = "LEGENDARY TREASURE! +50 coins!";
+            } else {
+                health -= 20;
+                message = "The chest was trapped! -20 health.";
+            }
+        } else {
+            message = "You decided to play it safe.";
+        }
+    }
+
+    else if (room === 3) {
+        if (option === 0) {
+            if (Math.random() > 0.5) {
+                coins += 100;
+                message = "YOU DEFEATED THE DRAGON! +100 coins!";
+            } else {
+                health -= 40;
+                message = "The dragon was too powerful! -40 health.";
+            }
+        } else {
+            health -= 10;
+            message = "You escaped the dragon but lost 10 health.";
+        }
+    }
+
+    else if (room === 4) {
+        if (option === 0) {
+            coins += 50;
+            message = "You collected the final treasure!";
+        } else {
+            message = "You escaped the dungeon!";
+        }
+
+        endGame(true, message);
+        return;
+    }
+
+    updateStats();
+
+    if (health <= 0) {
+        endGame(false, "You ran out of health!");
+        return;
+    }
+
+    document.getElementById("message").textContent = message;
+
+    setTimeout(() => {
+        if (gameOver) return;
+
+        room++;
+        loadRoom();
+        document.getElementById("message").textContent =
+            "A new room awaits you...";
+    }, 1200);
+}
+
+function endGame(won, message) {
+    gameOver = true;
+
+    document.getElementById("icon").textContent =
+        won ? "🏆" : "💀";
+
+    document.getElementById("roomTitle").textContent =
+        won ? "YOU ESCAPED!" : "GAME OVER";
+
+    document.getElementById("description").textContent =
+        message + " Your final score is " + coins + " coins.";
+
+    document.getElementById("message").textContent =
+        won ? "LEGENDARY ADVENTURER!" : "Better luck next time!";
+
+    document.getElementById("buttons").innerHTML = `
+        <button onclick="restart()" style="grid-column:1/-1">
+            Play Again
+        </button>
+    `;
+}
+
+function restart() {
+    health = 100;
+    coins = 0;
+    room = 0;
+    gameOver = false;
+
+    document.getElementById("message").textContent =
+        "Choose your next move...";
+
+    loadRoom();
+}
+
+loadRoom();
+
+</script>
+
+</body>
+</html>
