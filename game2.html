@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinky Pop Cafe 🎀</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#fff0f5;
+ color:#75485b;
+ font-family:'Trebuchet MS',sans-serif;
+}
+header{
+ background:#ffb6cb;
+ padding:18px;
+ text-align:center;
+ color:white;
+ font-size:28px;
+ font-weight:bold;
+ letter-spacing:2px;
+}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ padding:12px;
+ background:#ffe0eb;
+ flex-wrap:wrap;
+}
+button{
+ border:0;
+ padding:12px 18px;
+ border-radius:15px;
+ background:#ff9fbe;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+button:hover{transform:scale(1.06);background:#f47fa8}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.stats{
+ display:flex;
+ justify-content:center;
+ gap:25px;
+ padding:15px;
+ flex-wrap:wrap;
+ font-weight:bold;
+}
+.page{
+ max-width:950px;
+ margin:auto;
+ padding:15px;
+}
+.panel{
+ background:white;
+ border:3px solid #ffd0df;
+ border-radius:22px;
+ padding:20px;
+ margin-bottom:18px;
+ box-shadow:0 5px 15px #e9b5c866;
+}
+h2{text-align:center;color:#e77da3}
+.cafe{
+ background:#ffe2e9;
+ border-radius:20px;
+ min-height:290px;
+ padding:20px;
+ text-align:center;
+ position:relative;
+ overflow:hidden;
+}
+.window{
+ background:#c9efff;
+ border:8px solid white;
+ border-radius:15px;
+ width:130px;
+ height:105px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ font-size:45px;
+ margin:5px;
+}
+.counter{
+ background:#d99a7a;
+ border-radius:15px;
+ padding:20px;
+ margin-top:15px;
+ color:white;
+}
+.customer{
+ font-size:65px;
+ margin:5px;
+}
+.order{
+ font-size:18px;
+ font-weight:bold;
+ margin:10px;
+}
+.menu-grid,.shop-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+ gap:12px;
+}
+.item{
+ background:#fff0f5;
+ border-radius:18px;
+ padding:15px 8px;
+ text-align:center;
+}
+.item .emoji{font-size:38px}
+.item button{margin-top:10px;width:100%}
+#message{
+ text-align:center;
+ min-height:28px;
+ color:#e77da3;
+ font-weight:bold;
+}
+.hidden{display:none}
+.cat{
+ font-size:50px;
+ text-align:center;
+}
+.footer{text-align:center;padding:20px;color:#c17d99}
+</style>
+</head>
+<body>
+
+<header>🎀 PINKY POP CAFÉ 🎀</header>
+
+<nav>
+<button onclick="showPage('cafe')">🏠 Café</button>
+<button onclick="showPage('shop')">🛍️ Shop</button>
+<button onclick="showPage('cats')">🐱 Cats</button>
+<button onclick="showPage('decor')">🌸 Decor</button>
+</nav>
+
+<div class="stats">
+<span>🪙 Coins: <span id="coins">100</span></span>
+<span>⭐ Level: <span id="level">1</span></span>
+<span>💕 Served: <span id="served">0</span></span>
+</div>
+
+<main class="page">
+
+<section id="cafe" class="screen">
+<div class="panel">
+<h2>Welcome to your café!</h2>
+<div class="cafe">
+<div id="decorDisplay">🌸 🌷 🌸</div>
+<div class="window">☀️</div>
+<div class="window">🌈</div>
+<div id="customer" class="customer">🐻</div>
+<div id="customerName">A customer has arrived!</div>
+<div class="counter">
+<div id="order" class="order">Waiting for an order...</div>
+<div id="orderButtons"></div>
+</div>
+</div>
+<p id="message">Your café is ready! Let's make some treats.</p>
+<div style="text-align:center">
+<button onclick="nextCustomer()">✨ Call next customer</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>🍰 Your Menu</h2>
+<div class="menu-grid" id="menu"></div>
+</div>
+</section>
+
+<section id="shop" class="screen hidden">
+<div class="panel">
+<h2>🛍️ Café Shop</h2>
+<p style="text-align:center">Upgrade your café to earn more coins!</p>
+<div class="shop-grid" id="shopItems"></div>
+</div>
+</section>
+
+<section id="cats" class="screen hidden">
+<div class="panel">
+<h2>🐱 Adopt a Kitty!</h2>
+<p style="text-align:center">Your cats will keep you company while you work.</p>
+<div class="shop-grid" id="catItems"></div>
+<div class="cat" id="myCat">🐾</div>
+<p style="text-align:center" id="catName">No cats adopted yet!</p>
+</div>
+</section>
+
+<section id="decor" class="screen hidden">
+<div class="panel">
+<h2>🌸 Decorate your café</h2>
+<div class="shop-grid" id="decorItems"></div>
+</div>
+</section>
+
+</main>
+
+<div class="footer">Made with love and strawberries 🍓</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem("pinkyCafe"))||{
+ coins:100,
+ served:0,
+ xp:0,
+ level:1,
+ upgrades:0,
+ cats:[],
+ decorations:[]
+};
+
+const foods=[
+ {name:"Strawberry Milk",emoji:"🍓",price:12},
+ {name:"Pink Cupcake",emoji:"🧁",price:15},
+ {name:"Iced Coffee",emoji:"☕",price:10},
+ {name:"Strawberry Cake",emoji:"🍰",price:20},
+ {name:"Macarons",emoji:"🍪",price:18},
+ {name:"Bubble Tea",emoji:"🧋",price:16}
+];
+
+const customers=[
+ {name:"Mimi",emoji:"🐰"},
+ {name:"Bunny",emoji:"🐻"},
+ {name:"Luna",emoji:"🐱"},
+ {name:"Mochi",emoji:"🐼"},
+ {name:"Daisy",emoji:"🐸"},
+ {name:"Coco",emoji:"🐶"}
+];
+
+const upgrades=[
+ {name:"Better Coffee Machine",emoji:"☕",cost:100,desc:"Earn extra coins"},
+ {name:"Cute Furniture",emoji:"🪑",cost:150,desc:"Make your café prettier"},
+ {name:"Golden Oven",emoji:"🔥",cost:250,desc:"Earn even more coins"},
+ {name:"Fairy Lights",emoji:"✨",cost:350,desc:"A magical café upgrade"}
+];
+
+const cats=[
+ {name:"Strawberry",emoji:"🐱",cost:100},
+ {name:"Mochi",emoji:"🐈",cost:180},
+ {name:"Cloud",emoji:"🐈‍⬛",cost:250},
+ {name:"Princess",emoji:"😺",cost:400}
+];
+
+const decorations=[
+ {name:"Pink Flowers",emoji:"🌸",cost:50},
+ {name:"Rainbow",emoji:"🌈",cost:80},
+ {name:"Heart Lamp",emoji:"💗",cost:120},
+ {name:"Cute Teddy",emoji:"🧸",cost:150},
+ {name:"Star Lights",emoji:"⭐",cost:200},
+ {name:"Cherry Tree",emoji:"🌳",cost:250}
+];
+
+let currentOrder=null;
+let currentCustomer=null;
+
+function save(){
+ localStorage.setItem("pinkyCafe",JSON.stringify(data));
+ updateStats();
+}
+
+function updateStats(){
+ document.getElementById("coins").textContent=data.coins;
+ document.getElementById("served").textContent=data.served;
+ document.getElementById("level").textContent=data.level;
+}
+
+function showPage(page){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+}
+
+function say(text){
+ document.getElementById("message").textContent=text;
+}
+
+function nextCustomer(){
+ if(currentOrder){
+ say("Serve your current customer first!");
+ return;
+ }
+
+ currentCustomer=customers[Math.floor(Math.random()*customers.length)];
+ currentOrder=foods[Math.floor(Math.random()*foods.length)];
+
+ document.getElementById("customer").textContent=currentCustomer.emoji;
+ document.getElementById("customerName").textContent=
+ currentCustomer.name+" is visiting your café!";
+
+ document.getElementById("order").textContent=
+ "I would love "+currentOrder.emoji+" "+currentOrder.name+"!";
+
+ renderMenu();
+ say("A customer is waiting for their yummy treat!");
+}
+
+function renderMenu(){
+ const menu=document.getElementById("menu");
+ menu.innerHTML="";
+
+ foods.forEach(food=>{
+ const div=document.createElement("div");
+ div.className="item";
+ div.innerHTML=`
+ <div class="emoji">${food.emoji}</div>
+ <b>${food.name}</b>
+ <p>${food.price} coins</p>
+ <button>Serve!</button>
+ `;
+ div.querySelector("button").onclick=()=>serve(food);
+ menu.appendChild(div);
+ });
+}
+
+function serve(food){
+ if(!currentOrder){
+ say("Call a customer first!");
+ return;
+ }
+
+ if(food.name!==currentOrder.name){
+ say("Oops! That's not what they ordered!");
+ return;
+ }
+
+ let reward=food.price+15+(data.upgrades*5);
+ data.coins+=reward;
+ data.served++;
+ data.xp+=20;
+
+ if(data.xp>=data.level*100){
+ data.xp=0;
+ data.level++;
+ say("LEVEL UP! Welcome to level "+data.level+"! 🎉");
+ }else{
+ say("YAY! "+currentCustomer.name+" loved it! +"+reward+" coins!");
+ }
+
+ currentOrder=null;
+ document.getElementById("order").textContent="Waiting for the next customer...";
+ document.getElementById("customer").textContent="💗";
+ document.getElementById("customerName").textContent="Your café is waiting...";
+ save();
+}
+
+function renderShop(){
+ const container=document.getElementById("shopItems");
+ container.innerHTML="";
+
+ upgrades.forEach((item,i)=>{
+ const bought=data.upgrades>i;
+ const div=document.createElement("div");
+ div.className="item";
+ div.innerHTML=`
+ <div class="emoji">${item.emoji}</div>
+ <b>${item.name}</b>
+ <p>${item.desc}</p>
+ <p>${item.cost} coins</p>
+ <button ${bought?"disabled":""}>
+ ${bought?"Purchased":"Buy"}
+ </button>
+ `;
+ div.querySelector("button").onclick=()=>{
+ if(data.coins<item.cost){
+ say("Not enough coins! Keep serving customers!");
+ return;
+ }
+ if(data.upgrades!==i){
+ say("Buy your upgrades in order!");
+ return;
+ }
+ data.coins-=item.cost;
+ data.upgrades++;
+ save();
+ renderShop();
+ say("New upgrade unlocked! ✨");
+ };
+ container.appendChild(div);
+ });
+}
+
+function renderCats(){
+ const container=document.getElementById("catItems");
+ container.innerHTML="";
+
+ cats.forEach(cat=>{
+ const owned=data.cats.includes(cat.name);
+ const div=document.createElement("div");
+ div.className="item";
+ div.innerHTML=`
+ <div class="emoji">${cat.emoji}</div>
+ <b>${cat.name} Kitty</b>
+ <p>${cat.cost} coins</p>
+ <button ${owned?"disabled":""}>${owned?"Adopted":"Adopt!"}</button>
+ `;
+ div.querySelector("button").onclick=()=>{
+ if(data.coins<cat.cost){
+ say("You need more coins to adopt this kitty!");
+ return;
+ }
+ data.coins-=cat.cost;
+ data.cats.push(cat.name);
+ save();
+ renderCats();
+ say("You adopted "+cat.name+"! So adorable!");
+ };
+ container.appendChild(div);
+ });
+
+ if(data.cats.length){
+ document.getElementById("myCat").textContent=
+ cats.filter(c=>data.cats.includes(c.name)).map(c=>c.emoji).join(" ");
+ document.getElementById("catName").textContent=
+ "Your kitties: "+data.cats.join(", ");
+ }
+}
+
+function renderDecor(){
+ const container=document.getElementById("decorItems");
+ container.innerHTML="";
+
+ decorations.forEach(item=>{
+ const owned=data.decorations.includes(item.name);
+ const div=document.createElement("div");
+ div.className="item";
+ div.innerHTML=`
+ <div class="emoji">${item.emoji}</div>
+ <b>${item.name}</b>
+ <p>${item.cost} coins</p>
+ <button ${owned?"disabled":""}>${owned?"Owned":"Buy"}</button>
+ `;
+ div.querySelector("button").onclick=()=>{
+ if(data.coins<item.cost){
+ say("Not enough coins yet!");
+ return;
+ }
+ data.coins-=item.cost;
+ data.decorations.push(item.name);
+ save();
+ renderDecor();
+ updateDecor();
+ say("Your café looks prettier! 🌸");
+ };
+ container.appendChild(div);
+ });
+}
+
+function updateDecor(){
+ document.getElementById("decorDisplay").textContent=
+ data.decorations.map(name=>{
+ const item=decorations.find(d=>d.name===name);
+ return item?item.emoji:"";
+ }).join(" ")||"🌸 🌷 🌸";
+}
+
+renderMenu();
+renderShop();
+renderCats();
+renderDecor();
+updateDecor();
+updateStats();
+</script>
+</body>
+</html>
